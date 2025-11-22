@@ -1,3 +1,8 @@
+<!-- 
+ Name: Faith Newbold
+ Description: Creating a trivia game by pulling questions from an API
+  -->
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,6 +34,52 @@
   </main>
 
   <script>
+
+      // get questions and load local storage
+      const getQuestionsAndLoadLocalStorage = async () => {
+        let {data} = await axios.get("https://opentdb.com/api.php?amount=10&type=boolean");
+        localStorage.setItem("trivia", JSON.stringify(data.results));
+      }
+
+      // grab questions from storage and display and set correct answer
+      const getQuestionFromStorage = async () => {
+
+        // check if there are questions left, if not grab new questions
+        if (!localStorage.getItem("trivia")) {
+          await getQuestionsAndLoadLocalStorage();
+        }
+
+        // grab the questions and set correct answer and display
+        let questions = JSON.parse(localStorage.getItem("trivia"));
+        let {question, correct_answer} = questions.pop();
+
+        // reset local storage based on remaining questions
+        if (questions.length <= 0) {
+          localStorage.removeItem("trivia");
+        } else {
+          localStorage.setItem("trivia", JSON.stringify(questions));
+        }
+
+        // set correct answer and display question
+        sessionStorage.setItem("correct answer", correct_answer);
+        $("#question").html(question);
+      }
+
+      // check if button has the correct text
+      const checkAnswer = (e) => {
+        if (e.target.innerText === sessionStorage.getItem("correct answer")) {
+          alert("Correct!");
+          getQuestionFromStorage();
+        } else {
+          alert("Try again!");
+        }
+      }
+
+      // set event listeners
+      $("#trueBtn").click(checkAnswer);
+      $("#falseBtn").click(checkAnswer);
+
+      $("body").ready(getQuestionFromStorage);
 
   </script>
 </body>
